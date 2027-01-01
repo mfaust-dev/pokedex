@@ -12,16 +12,21 @@ export function cleanInput(input: string): string[] {
     return result;
 }
 
-export function startREPL() {
+export function startREPL(): void {
     const state = initState();
     state.rl.prompt();
-    state.rl.on("line", (input: string) => {
+    state.rl.on("line", async (input: string) => {
         const tokens = cleanInput(input);
         if (tokens.length > 0) {
             const commandName = tokens[0];
             const command = state.commands[commandName];
             if (command) {
-                command.callback(state);
+                try {
+                    await command.callback(state);
+                } catch (err) {
+                    const message = err instanceof Error ? err.message : "Error!";
+                    console.log(message);
+                }
             } else {
                 console.log("Unknown command");
             }
