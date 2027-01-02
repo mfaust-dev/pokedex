@@ -1,12 +1,18 @@
 import { Location } from "./pokeapi.js";
 import { Cache } from "./pokecache.js";
-import { beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 describe("Cache", () => {
     let cache: Cache;
 
     beforeEach(() => {
-        cache = new Cache();
+        vi.useFakeTimers();
+        cache = new Cache(1000);
+    });
+
+    afterEach(() => {
+       cache.stopReapLoop();
+       vi.useRealTimers();
     });
 
     test("retrieves a previously added value", () => {
@@ -48,5 +54,19 @@ describe("Cache", () => {
        expect(cache.get<number>("test1")).toBe(10);
        expect(cache.get<number>("test2")).toBe(20);
        expect(cache.get<Location>("test3")).toEqual(loc);
+    });
+
+    test("fresh entries stay in the cache", () => {
+       cache.add<number>("test1", 10);
+       vi.advanceTimersByTime(500);
+       const actual = cache.get<number>("test1");
+       expect(actual).toBe(10);
+    });
+
+    test("old entries are removed from the cache", () => {
+       cache.add<number>("test1", 10);
+       vi.advanceTimersByTime(2000);
+       const actual = cache.get<number>("test1");
+       expect(actual).toBeUndefined();
     });
 });

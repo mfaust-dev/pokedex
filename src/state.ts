@@ -50,7 +50,7 @@ export function initState(): State {
         prompt: "Pokedex > "
     });
     const commands = getCommands();
-    const pokeapi = new PokeAPI();
+    const pokeapi = new PokeAPI(300_000);
 
     return {
         rl: rl,
